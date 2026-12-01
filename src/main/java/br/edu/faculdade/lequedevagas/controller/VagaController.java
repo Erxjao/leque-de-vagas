@@ -1,6 +1,6 @@
 package br.edu.faculdade.lequedevagas.controller;
 
-import br.edu.faculdade.lequedevagas.model.Vaga;
+import br.edu.faculdade.lequedevagas.dto.VagaResponse;
 import br.edu.faculdade.lequedevagas.service.VagaService;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -20,12 +20,12 @@ public class VagaController {
     }
 
     @GetMapping
-    public List<Vaga> listar() {
+    public List<VagaResponse> listar() {
         return vagaService.listar();
     }
 
     @GetMapping("/{id}")
-    public List<Vaga> buscarPorId(@PathVariable String id) {
+    public List<VagaResponse> buscarPorId(@PathVariable String id) {
         return vagaService.buscarPorId(id);
     }
 }
