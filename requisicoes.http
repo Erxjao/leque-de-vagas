@@ -1,0 +1,19 @@
+@base = http://localhost:8080
+
+### Frente 4: busca sem filtros — 200
+GET {{base}}/vagas/busca
+
+### Frente 4: busca por área — 200
+GET {{base}}/vagas/busca?area=Dados
+
+### Frente 4: busca combinada — 200
+GET {{base}}/vagas/busca?area=Dados&senioridade=J%C3%BAnior&aceitaIniciante=true
+
+### Frente 4: busca por empresa — 200
+GET {{base}}/vagas/busca?empresa=webtech
+
+### Frente 4: busca por tecnologia — 200 (lista vazia quando não houver associação)
+GET {{base}}/vagas/busca?tecnologia=React
+
+### Frente 4: estatísticas do catálogo — 200
+GET {{base}}/estatisticas

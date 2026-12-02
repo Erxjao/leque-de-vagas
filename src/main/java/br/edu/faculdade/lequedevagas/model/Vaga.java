@@ -7,6 +7,10 @@ import jakarta.persistence.FetchType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.ManyToMany;
+import jakarta.persistence.JoinTable;
+import java.util.Set;
+import java.util.HashSet;
 import jakarta.persistence.Table;
 
 @Entity
@@ -36,6 +40,12 @@ public class Vaga {
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "empresa_id", nullable = false)
     private Empresa empresa;
+
+    @ManyToMany
+    @JoinTable(name = "vaga_tecnologia", joinColumns = @JoinColumn(name = "vaga_id"), inverseJoinColumns = @JoinColumn(name = "tecnologia_id"))
+    private Set<Tecnologia> tecnologias = new HashSet<>();
+
+    public Set<Tecnologia> getTecnologias() { return tecnologias; }
 
     protected Vaga() {
     }

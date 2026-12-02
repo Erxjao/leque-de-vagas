@@ -5,6 +5,7 @@ import br.edu.faculdade.lequedevagas.service.VagaService;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
@@ -22,6 +23,15 @@ public class VagaController {
     @GetMapping
     public List<VagaResponse> listar() {
         return vagaService.listar();
+    }
+
+    @GetMapping("/busca")
+    public List<VagaResponse> buscar(@RequestParam(required = false) String area,
+            @RequestParam(required = false) String senioridade,
+            @RequestParam(required = false) Boolean aceitaIniciante,
+            @RequestParam(required = false) String empresa,
+            @RequestParam(required = false) String tecnologia) {
+        return vagaService.buscar(area, senioridade, aceitaIniciante, empresa, tecnologia);
     }
 
     @GetMapping("/{id}")
