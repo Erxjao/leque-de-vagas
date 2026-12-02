@@ -87,3 +87,5 @@ sh mvnw test
 | Estatísticas | Todas as vagas carregadas para contar | Nenhuma vaga: apenas as contagens retornam |
 
 Para configurar o PostgreSQL, copie `.env.example` para `.env` e preencha os dados de conexão. A aplicação cria as tabelas e executa `src/main/resources/data.sql` na inicialização. O arquivo `.env` não deve ser versionado. A carga repõe os registros iniciais ausentes quando a aplicação reinicia.
+
+A frente de pessoas inclui cadastro, consulta, atualização, exclusão e validação de e-mail.
