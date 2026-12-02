@@ -1,19 +1,133 @@
 @base = http://localhost:8080
 
-### Frente 4: busca sem filtros — 200
+### Estatísticas — 200
+GET {{base}}/estatisticas
+
+### Empresas — 200
+GET {{base}}/empresas
+
+### Filtrar empresas — 200
+GET {{base}}/empresas?nome=web
+
+### Empresa por slug — 200
+GET {{base}}/empresas/webtech
+
+### Vagas da empresa — 200
+GET {{base}}/empresas/webtech/vagas
+
+### Excluir empresa com vagas — 409
+DELETE {{base}}/empresas/webtech
+
+### Página de vagas — 200
+GET {{base}}/vagas?page=0&size=5&sort=id,asc
+
+### Ordenação inválida — 400
+GET {{base}}/vagas?sort=salario
+
+### Tamanho limitado a 20 — 200
+GET {{base}}/vagas?size=1000
+
+### Vaga por ID — 200
+GET {{base}}/vagas/1
+
+### Busca sem filtros — 200
 GET {{base}}/vagas/busca
 
-### Frente 4: busca por área — 200
-GET {{base}}/vagas/busca?area=Dados
+### Busca por área e senioridade — 200
+GET {{base}}/vagas/busca?area=Dados&senioridade=J%C3%BAnior
 
-### Frente 4: busca combinada — 200
-GET {{base}}/vagas/busca?area=Dados&senioridade=J%C3%BAnior&aceitaIniciante=true
+### Busca por tecnologia e empresa — 200
+GET {{base}}/vagas/busca?tecnologia=React&empresa=webtech
 
-### Frente 4: busca por empresa — 200
-GET {{base}}/vagas/busca?empresa=webtech
+### Pessoas — 200
+GET {{base}}/pessoas
 
-### Frente 4: busca por tecnologia — 200 (lista vazia quando não houver associação)
-GET {{base}}/vagas/busca?tecnologia=React
+### Pessoa por ID — 200
+GET {{base}}/pessoas/1
 
-### Frente 4: estatísticas do catálogo — 200
-GET {{base}}/estatisticas
+### Lote com vaga inexistente — 400; não deve gravar nada
+POST {{base}}/pessoas/1/candidaturas/lote
+Content-Type: application/json
+
+{"vagaIds":["1","nao-existe"]}
+
+### Candidaturas vazias após falha do lote — 200
+GET {{base}}/pessoas/1/candidaturas
+
+### Criar candidatura — 201
+POST {{base}}/pessoas/1/candidaturas
+Content-Type: application/json
+
+{"vagaId":"1"}
+
+### Impedir candidatura duplicada — 409
+POST {{base}}/pessoas/1/candidaturas
+Content-Type: application/json
+
+{"vagaId":"1"}
+
+### Impedir exclusão de vaga com candidatura — 409
+DELETE {{base}}/vagas/1
+
+### Excluir pessoa e candidaturas — 204
+DELETE {{base}}/pessoas/1
+
+### Pessoa excluída — 404
+GET {{base}}/pessoas/1
+
+### Criar empresa — 201
+POST {{base}}/empresas
+Content-Type: application/json
+
+{"nome":"Empresa Exemplo","slug":"empresa-exemplo","site":"https://exemplo.com","descricao":"Empresa para demonstração"}
+
+### Atualizar empresa — 200
+PUT {{base}}/empresas/empresa-exemplo
+Content-Type: application/json
+
+{"nome":"Empresa Atualizada","slug":"empresa-exemplo","site":"https://exemplo.com","descricao":"Empresa atualizada"}
+
+### Excluir empresa sem vagas — 204
+DELETE {{base}}/empresas/empresa-exemplo
+
+### Criar pessoa — 201
+# @name criarPessoa
+POST {{base}}/pessoas
+Content-Type: application/json
+
+{"nome":"Pessoa Exemplo","email":"pessoa-exemplo@exemplo.com","area":"Dados","senioridade":"Júnior"}
+
+### Atualizar pessoa criada — 200
+PUT {{base}}/pessoas/{{criarPessoa.response.body.id}}
+Content-Type: application/json
+
+{"nome":"Pessoa Atualizada","email":"pessoa-exemplo@exemplo.com","area":"Dados","senioridade":"Pleno"}
+
+### Criar vaga — 201
+# @name criarVaga
+POST {{base}}/vagas
+Content-Type: application/json
+
+{"titulo":"Pessoa Desenvolvedora","descricao":"Desenvolvimento de APIs","area":"Back-end","senioridade":"Júnior","local":"Remoto","aceitaIniciante":true,"empresaSlug":"webtech","tecnologias":["Java"]}
+
+### Atualizar vaga — 200
+PUT {{base}}/vagas/{{criarVaga.response.body.id}}
+Content-Type: application/json
+
+{"titulo":"Pessoa Desenvolvedora Java","descricao":"Desenvolvimento de APIs","area":"Back-end","senioridade":"Júnior","local":"Remoto","aceitaIniciante":true,"empresaSlug":"webtech","tecnologias":["Java"]}
+
+### Candidatura da pessoa criada — 201
+# @name criarCandidatura
+POST {{base}}/pessoas/{{criarPessoa.response.body.id}}/candidaturas
+Content-Type: application/json
+
+{"vagaId":"{{criarVaga.response.body.id}}"}
+
+### Excluir candidatura — 204
+DELETE {{base}}/pessoas/{{criarPessoa.response.body.id}}/candidaturas/{{criarCandidatura.response.body.id}}
+
+### Excluir vaga — 204
+DELETE {{base}}/vagas/{{criarVaga.response.body.id}}
+
+### Excluir pessoa — 204
+DELETE {{base}}/pessoas/{{criarPessoa.response.body.id}}

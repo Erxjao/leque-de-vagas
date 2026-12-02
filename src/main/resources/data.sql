@@ -16,3 +16,15 @@ INSERT INTO vagas (id, titulo, descricao, area, senioridade, local, aceita_inici
 INSERT INTO vagas (id, titulo, descricao, area, senioridade, local, aceita_iniciante, empresa_id) SELECT '10', 'Desenvolvedor Front-end Júnior', 'Vaga de tecnologia', 'Front-end', 'Júnior', 'Remoto', true, e.id FROM empresas e WHERE e.slug = 'webtech' AND NOT EXISTS (SELECT 1 FROM vagas WHERE id = '10');
 INSERT INTO vagas (id, titulo, descricao, area, senioridade, local, aceita_iniciante, empresa_id) SELECT '11', 'Analista de Dados Júnior', 'Vaga de tecnologia', 'Dados', 'Júnior', 'Remoto', true, e.id FROM empresas e WHERE e.slug = 'data-nordeste' AND NOT EXISTS (SELECT 1 FROM vagas WHERE id = '11');
 INSERT INTO vagas (id, titulo, descricao, area, senioridade, local, aceita_iniciante, empresa_id) SELECT '12', 'Estagiário Mobile', 'Vaga de tecnologia', 'Mobile', 'Estágio', 'Remoto', true, e.id FROM empresas e WHERE e.slug = 'mobile-lab' AND NOT EXISTS (SELECT 1 FROM vagas WHERE id = '12');
+INSERT INTO pessoas (id, nome, email, area, senioridade) SELECT '1', 'Ana Souza', 'ana@exemplo.com', 'Front-end', 'Júnior' WHERE NOT EXISTS (SELECT 1 FROM pessoas WHERE id = '1' OR email = 'ana@exemplo.com');
+INSERT INTO pessoas (id, nome, email, area, senioridade) SELECT '2', 'Bruno Lima', 'bruno@exemplo.com', 'Back-end', 'Pleno' WHERE NOT EXISTS (SELECT 1 FROM pessoas WHERE id = '2' OR email = 'bruno@exemplo.com');
+INSERT INTO pessoas (id, nome, email, area, senioridade) SELECT '3', 'Carla Melo', 'carla@exemplo.com', 'Dados', 'Estágio' WHERE NOT EXISTS (SELECT 1 FROM pessoas WHERE id = '3' OR email = 'carla@exemplo.com');
+INSERT INTO pessoas (id, nome, email, area, senioridade) SELECT '4', 'Diego Alves', 'diego@exemplo.com', 'Mobile', 'Júnior' WHERE NOT EXISTS (SELECT 1 FROM pessoas WHERE id = '4' OR email = 'diego@exemplo.com');
+INSERT INTO pessoas (id, nome, email, area, senioridade) SELECT '5', 'Elisa Costa', 'elisa@exemplo.com', 'Dados', 'Pleno' WHERE NOT EXISTS (SELECT 1 FROM pessoas WHERE id = '5' OR email = 'elisa@exemplo.com');
+INSERT INTO pessoas (id, nome, email, area, senioridade) SELECT '6', 'Felipe Ramos', 'felipe@exemplo.com', 'Back-end', 'Sênior' WHERE NOT EXISTS (SELECT 1 FROM pessoas WHERE id = '6' OR email = 'felipe@exemplo.com');
+
+-- Tecnologias de exemplo associadas às vagas existentes.
+INSERT INTO tecnologias (nome) SELECT 'React' WHERE NOT EXISTS (SELECT 1 FROM tecnologias WHERE nome = 'React');
+INSERT INTO tecnologias (nome) SELECT 'Java' WHERE NOT EXISTS (SELECT 1 FROM tecnologias WHERE nome = 'Java');
+INSERT INTO vaga_tecnologia (vaga_id, tecnologia_id) SELECT v.id, t.id FROM vagas v JOIN tecnologias t ON t.nome = 'React' WHERE v.id = '6' AND NOT EXISTS (SELECT 1 FROM vaga_tecnologia vt WHERE vt.vaga_id = v.id AND vt.tecnologia_id = t.id);
+INSERT INTO vaga_tecnologia (vaga_id, tecnologia_id) SELECT v.id, t.id FROM vagas v JOIN tecnologias t ON t.nome = 'Java' WHERE v.id = '1' AND NOT EXISTS (SELECT 1 FROM vaga_tecnologia vt WHERE vt.vaga_id = v.id AND vt.tecnologia_id = t.id);

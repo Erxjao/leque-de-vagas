@@ -1,18 +1,14 @@
 package br.edu.faculdade.lequedevagas.Repository;
-
 import br.edu.faculdade.lequedevagas.model.Candidatura;
-import org.springframework.stereotype.Repository;
-
+import org.springframework.data.jpa.repository.*;
+import org.springframework.data.repository.query.Param;
 import java.util.List;
-
-@Repository
-public class CandidaturaRepository {
-
-    public List<Candidatura> buscarTodas() {
-        // Dados mocado/simulados em memória para a Aula 02
-        return List.of(
-                new Candidatura(1L, 10L, 100L, "EM_ANALISE", "2026-10-13"),
-                new Candidatura(2L, 11L, 101L, "APROVADO", "2026-10-12")
-        );
-    }
+import java.util.Optional;
+public interface CandidaturaRepository extends JpaRepository<Candidatura, Long> {
+    boolean existsByPessoa_IdAndVaga_Id(String pessoaId, String vagaId);
+    boolean existsByVaga_Id(String vagaId);
+    List<Candidatura> findByPessoa_Id(String pessoaId);
+    Optional<Candidatura> findByIdAndPessoa_Id(Long id, String pessoaId);
+    @Modifying @Query("delete from Candidatura c where c.pessoa.id = :pessoaId")
+    int apagarDaPessoa(@Param("pessoaId") String pessoaId);
 }

@@ -62,6 +62,13 @@ public class Vaga {
         this.empresa = empresa;
     }
 
+    public void atualizar(String titulo, String descricao, String area, String senioridade, String local,
+                          boolean aceitaIniciante, Empresa empresa, Set<Tecnologia> tecnologias) {
+        this.titulo = titulo; this.descricao = descricao; this.area = area; this.senioridade = senioridade;
+        this.local = local; this.aceitaIniciante = aceitaIniciante; this.empresa = empresa;
+        this.tecnologias.clear(); this.tecnologias.addAll(tecnologias);
+    }
+
     public String getId() { return id; }
     public String getTitulo() { return titulo; }
     public String getDescricao() { return descricao; }

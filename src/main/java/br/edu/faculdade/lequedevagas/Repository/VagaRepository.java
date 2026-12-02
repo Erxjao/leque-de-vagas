@@ -3,6 +3,8 @@ package br.edu.faculdade.lequedevagas.Repository;
 import br.edu.faculdade.lequedevagas.model.Vaga;
 import br.edu.faculdade.lequedevagas.dto.Contagem;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.repository.query.Param;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.EntityGraph;
@@ -21,6 +23,8 @@ public interface VagaRepository extends JpaRepository<Vaga, String> {
 
     @EntityGraph(attributePaths = {"empresa", "tecnologias"})
     List<Vaga> findByEmpresa_Id(Long empresaId);
+
+    Page<Vaga> findAll(Pageable pageable);
 
     boolean existsByEmpresa_Id(Long empresaId);
 

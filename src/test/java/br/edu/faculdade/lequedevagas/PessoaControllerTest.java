@@ -16,6 +16,6 @@ class PessoaControllerTest {
     @Autowired MockMvc mockMvc;
     @Test void listaPessoasEBuscaPorId() throws Exception {
         mockMvc.perform(get("/pessoas")).andExpect(status().isOk()).andExpect(jsonPath("$.length()").value(6));
-        mockMvc.perform(get("/pessoas/1")).andExpect(status().isOk()).andExpect(jsonPath("$[0].email").value("ana@exemplo.com"));
+        mockMvc.perform(get("/pessoas/1")).andExpect(status().isOk()).andExpect(jsonPath("$.email").value("ana@exemplo.com"));
     }
 }

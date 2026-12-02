@@ -19,12 +19,11 @@ class VagaControllerTest {
     void listaVagasEBuscaPorId() throws Exception {
         mockMvc.perform(get("/vagas"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(12));
+                .andExpect(jsonPath("$.conteudo.length()").value(5));
         mockMvc.perform(get("/vagas/1"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$[0].id").value("1"));
+                .andExpect(jsonPath("$.id").value("1"));
         mockMvc.perform(get("/vagas/inexistente"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(0));
+                .andExpect(status().isNotFound());
     }
 }
