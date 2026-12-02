@@ -2,9 +2,11 @@
 package br.edu.faculdade.lequedevagas.service;
 
 import java.util.List;
+import java.util.UUID;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import br.edu.faculdade.lequedevagas.Repository.PessoaRepository;
@@ -21,73 +23,59 @@ public class PessoaService {
         this.pessoaRepository = pessoaRepository;
     }
 
-    // Converter Pessoa para DTO de resposta
     private PessoaResponseDTO converterParaDTO(Pessoa pessoa) {
         return new PessoaResponseDTO(
-                pessoa.id(),
-                pessoa.nome(),
-                pessoa.email(),
-                pessoa.area(),
-                pessoa.senioridade()
+                pessoa.getId(),
+                pessoa.getNome(),
+                pessoa.getEmail(),
+                pessoa.getArea(),
+                pessoa.getSenioridade()
         );
     }
 
-    // Listar todas as pessoas
     public List<PessoaResponseDTO> listar() {
-        return pessoaRepository.todas()
+        return pessoaRepository.findAll()
                 .stream()
                 .map(this::converterParaDTO)
                 .toList();
     }
 
-    // Buscar pessoa por ID
     public PessoaResponseDTO buscarPorId(String id) {
-        Pessoa pessoa = pessoaRepository.buscarPorId(id)
+        Pessoa pessoa = pessoaRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND,
-                        "Pessoa não encontrada"
+                        HttpStatus.NOT_FOUND, "Pessoa não encontrada"
                 ));
 
         return converterParaDTO(pessoa);
     }
 
-    // Cadastrar pessoa
     public PessoaResponseDTO cadastrar(PessoaRequestDTO dto) {
-
-        if (pessoaRepository.existePorEmail(dto.email())) {
+        if (pessoaRepository.existsByEmailIgnoreCase(dto.email())) {
             throw new ResponseStatusException(
-                    HttpStatus.CONFLICT,
-                    "Este e-mail já está cadastrado"
+                    HttpStatus.CONFLICT, "E-mail já cadastrado"
             );
         }
 
         Pessoa pessoa = new Pessoa(
-                pessoaRepository.gerarId(),
+                UUID.randomUUID().toString(),
                 dto.nome(),
                 dto.email(),
                 dto.area(),
                 dto.senioridade()
         );
 
-        pessoaRepository.salvar(pessoa);
-
-        return converterParaDTO(pessoa);
+        return converterParaDTO(pessoaRepository.save(pessoa));
     }
 
-    // Atualizar pessoa
     public PessoaResponseDTO atualizar(String id, PessoaRequestDTO dto) {
+        Pessoa pessoa = pessoaRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Pessoa não encontrada"
+                ));
 
-        if (pessoaRepository.buscarPorId(id).isEmpty()) {
+        if (pessoaRepository.existsByEmailIgnoreCaseAndIdNot(dto.email(), id)) {
             throw new ResponseStatusException(
-                    HttpStatus.NOT_FOUND,
-                    "Pessoa não encontrada"
-            );
-        }
-
-        if (pessoaRepository.existePorEmailExcetoId(dto.email(), id)) {
-            throw new ResponseStatusException(
-                    HttpStatus.CONFLICT,
-                    "Este e-mail já está cadastrado para outra pessoa"
+                    HttpStatus.CONFLICT, "E-mail já cadastrado por outra pessoa"
             );
         }
 
@@ -99,21 +87,16 @@ public class PessoaService {
                 dto.senioridade()
         );
 
-        pessoaRepository.atualizar(id, pessoaAtualizada);
-
-        return converterParaDTO(pessoaAtualizada);
+        return converterParaDTO(pessoaRepository.save(pessoaAtualizada));
     }
 
-    // Excluir pessoa
+    @Transactional
     public void excluir(String id) {
+        Pessoa pessoa = pessoaRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Pessoa não encontrada"
+                ));
 
-        boolean excluiu = pessoaRepository.excluir(id);
-
-        if (!excluiu) {
-            throw new ResponseStatusException(
-                    HttpStatus.NOT_FOUND,
-                    "Pessoa não encontrada"
-            );
-        }
+        pessoaRepository.delete(pessoa);
     }
 }
