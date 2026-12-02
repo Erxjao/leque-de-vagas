@@ -1,91 +1,53 @@
 # Leque de Vagas
 
-API REST em Spring Boot para consultar vagas, empresas, candidaturas e os números do catálogo. Vagas e empresas usam PostgreSQL; pessoas e candidaturas ainda aguardam migração.
+API REST acadêmica para vagas de tecnologia, empresas, pessoas e candidaturas, usando Java 21, Spring Boot e PostgreSQL.
 
-## Frentes da equipe
+## Equipe
 
 | Frente | Responsável | Escopo |
 | --- | --- | --- |
-| 1 — Vaga | João Lucas | Cadastro e consulta de vagas |
-| 2 — Empresa | Weslly Santos | Empresas publicadoras de vagas |
-| 3 — Pessoa e candidatura | Lucas Moreira | Pessoas e candidaturas |
-| 4 — Busca e números | Lívio Rocha | Estatísticas do catálogo e revisão das entregas |
+| 1 | João Lucas | Vagas e tecnologias |
+| 2 | Weslly Santos | Empresas |
+| 3 | Lucas Moreira | Pessoas e candidaturas |
+| 4 | Lívio Rocha | Busca e estatísticas |
 
-## Como executar
+## Como rodar
 
-Requer Java 21 e Maven Wrapper.
+1. Instale o JDK 21 e crie um banco PostgreSQL vazio no Supabase. No painel Connect, use a conexão Session pooler.
+2. Copie `.env.example` para `.env` e preencha `DB_URL`, `DB_USERNAME` e `DB_PASSWORD`. Inclua `sslmode=require` na URL. Não envie `.env` ao Git.
+3. Execute `./mvnw spring-boot:run` e acesse `http://localhost:8080`. As tabelas são criadas pelo Hibernate e `data.sql` carrega o catálogo inicial. Em reinicializações, registros iniciais removidos podem ser recriados.
+4. Execute as requisições do arquivo `requisicoes.http` de cima para baixo, partindo de um banco novo. Execute os testes com `./mvnw test`.
 
-```bash
-sh mvnw spring-boot:run
-```
+## Rotas
 
-A aplicação inicia em `http://localhost:8080`.
-
-## Rotas disponíveis
-
-| Método | Rota | Resposta |
+| Método | Rota | Função |
 | --- | --- | --- |
-| `GET` | `/vagas` | Todas as vagas cadastradas |
-| `GET` | `/vagas/{id}` | Uma vaga pelo identificador |
-| `GET` | `/empresas` | Todas as empresas |
-| `GET` | `/empresas/{slug}/vagas` | Vagas da empresa informada |
-| `GET` | `/candidaturas` | Candidaturas cadastradas |
-| `GET` | `/estatisticas` | Total de vagas, vagas para iniciantes e agrupamentos por área e senioridade |
+| GET | `/vagas?page=0&size=5&sort=id,asc` | Página de vagas (máximo 20) |
+| GET, PUT, DELETE | `/vagas/{id}` | Consulta, alteração e exclusão |
+| POST | `/vagas` | Criação de vaga |
+| GET | `/vagas/busca` | Filtros opcionais `area`, `senioridade`, `aceitaIniciante`, `empresa` e `tecnologia` |
+| GET | `/estatisticas` | Totais e agrupamentos por área, senioridade e empresa |
+| GET, POST | `/empresas` | Listagem (filtro opcional `nome`) e criação |
+| GET, PUT, DELETE | `/empresas/{slug}` | Consulta, alteração e exclusão |
+| GET | `/empresas/{slug}/vagas` | Vagas da empresa |
+| GET, POST | `/pessoas` | Listagem e criação de pessoas |
+| GET, PUT, DELETE | `/pessoas/{id}` | Consulta, alteração e exclusão |
+| GET, POST | `/pessoas/{id}/candidaturas` | Listagem e criação de candidatura |
+| POST | `/pessoas/{id}/candidaturas/lote` | Criação transacional de candidaturas |
+| DELETE | `/pessoas/{id}/candidaturas/{candidaturaId}` | Exclusão de candidatura |
 
-Exemplo para consultar as estatísticas:
+## Mudanças de contrato e decisões
 
-```bash
-curl http://localhost:8080/estatisticas
-```
+`GET /vagas` antes retornava uma lista; agora retorna um objeto com `conteudo`, `pagina`, `tamanho`, `totalElementos` e `totalPaginas`. Os campos de saída são DTOs. A busca aplica seus filtros no banco e usa `exists` para que vagas sem tecnologia não desapareçam quando esse filtro não é informado. As estatísticas retornam contagens agregadas sem carregar as vagas no Java.
 
-## Como as classes se conectam
-
-Cada rota começa em um controller. O controller recebe a requisição HTTP e chama o service correspondente. O service aplica a regra da funcionalidade e pede os dados ao repository. Os repositories de vagas e empresas consultam o banco; pessoas e candidaturas ainda usam dados em memória.
+Uma pessoa pode se candidatar a cada vaga uma vez. O lote é transacional: uma vaga inexistente ou duplicada invalida o lote inteiro. Excluir uma pessoa exclui suas candidaturas; excluir uma empresa ou vaga em uso retorna conflito. Os dados e relacionamentos ficam no banco.
 
 ```mermaid
 flowchart LR
-    Client[Cliente HTTP] --> VagaController
-    Client --> EmpresaController
-    Client --> CandidaturaController
-    Client --> EstatisticasController
-
-    VagaController --> VagaService --> VagaRepository --> VagaDados[Lista de Vaga]
-    EmpresaController --> EmpresaService --> EmpresaRepository --> EmpresaDados[Lista de Empresa]
-    EmpresaService --> VagaService
-    CandidaturaController --> CandidaturaService --> CandidaturaRepository --> CandidaturaDados[Lista de Candidatura]
-    EstatisticasController --> EstatisticasService --> VagaRepository
+    Cliente --> Controller --> Service --> Repository --> PostgreSQL
 ```
 
-| Camada | Classes | Responsabilidade |
+| Consulta | Antes | Depois |
 | --- | --- | --- |
-| Controller | `VagaController`, `EmpresaController`, `CandidaturaController`, `EstatisticasController` | Define as rotas e devolve a resposta HTTP. Não contém regra de negócio. |
-| Service | `VagaService`, `EmpresaService`, `CandidaturaService`, `EstatisticasService` | Centraliza a lógica de cada funcionalidade e chama os repositories necessários. |
-| Repository | `VagaRepository`, `EmpresaRepository`, `CandidaturaRepository` | Mantém e consulta os dados em memória. |
-| Model | `Vaga`, `Empresa`, `Pessoa`, `Candidatura`, `Estatisticas` | Representa os dados enviados e usados pela API. |
-
-### Fluxo de estatísticas
-
-`EstatisticasController` recebe `GET /estatisticas` e chama `EstatisticasService.calcular()`. O service usa consultas agregadas no banco para contar as vagas e agrupá-las por área, senioridade e empresa.
-
-Essa dependência direta do `EstatisticasService` em `VagaRepository` é intencional: estatísticas são uma regra de negócio própria e não dependem de `VagaService`.
-
-## Testes
-
-```bash
-sh mvnw test
-```
-
-`EstatisticasControllerTest` verifica o contrato HTTP de `GET /estatisticas` e os números derivados do catálogo em memória.
-
-## Consultas da Frente 4 (em desenvolvimento)
-
-`GET /vagas/busca` aceita os parâmetros opcionais `area`, `senioridade`, `aceitaIniciante`, `empresa` (slug) e `tecnologia`. Os filtros são aplicados no banco; quando nenhum é informado, retorna as vagas, inclusive as sem tecnologias. `GET /estatisticas` calcula os totais e agrupamentos por área, senioridade e empresa no banco.
-
-| Rota | Antes | Agora |
-| --- | --- | --- |
-| Busca por área | Todas as vagas carregadas para filtrar | Apenas as vagas que correspondem aos filtros |
-| Estatísticas | Todas as vagas carregadas para contar | Nenhuma vaga: apenas as contagens retornam |
-
-Para configurar o PostgreSQL, copie `.env.example` para `.env` e preencha os dados de conexão. A aplicação cria as tabelas e executa `src/main/resources/data.sql` na inicialização. O arquivo `.env` não deve ser versionado. A carga repõe os registros iniciais ausentes quando a aplicação reinicia.
-
-A frente de pessoas inclui cadastro, consulta, atualização, exclusão e validação de e-mail.
+| Busca por área | Todas as vagas para filtrar | Apenas as vagas encontradas |
+| Estatísticas | Todas as vagas para contar | Nenhuma vaga; somente contagens |

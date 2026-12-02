@@ -22,3 +22,9 @@ INSERT INTO pessoas (id, nome, email, area, senioridade) SELECT '3', 'Carla Melo
 INSERT INTO pessoas (id, nome, email, area, senioridade) SELECT '4', 'Diego Alves', 'diego@exemplo.com', 'Mobile', 'Júnior' WHERE NOT EXISTS (SELECT 1 FROM pessoas WHERE id = '4' OR email = 'diego@exemplo.com');
 INSERT INTO pessoas (id, nome, email, area, senioridade) SELECT '5', 'Elisa Costa', 'elisa@exemplo.com', 'Dados', 'Pleno' WHERE NOT EXISTS (SELECT 1 FROM pessoas WHERE id = '5' OR email = 'elisa@exemplo.com');
 INSERT INTO pessoas (id, nome, email, area, senioridade) SELECT '6', 'Felipe Ramos', 'felipe@exemplo.com', 'Back-end', 'Sênior' WHERE NOT EXISTS (SELECT 1 FROM pessoas WHERE id = '6' OR email = 'felipe@exemplo.com');
+
+-- Tecnologias de exemplo associadas às vagas existentes.
+INSERT INTO tecnologias (nome) SELECT 'React' WHERE NOT EXISTS (SELECT 1 FROM tecnologias WHERE nome = 'React');
+INSERT INTO tecnologias (nome) SELECT 'Java' WHERE NOT EXISTS (SELECT 1 FROM tecnologias WHERE nome = 'Java');
+INSERT INTO vaga_tecnologia (vaga_id, tecnologia_id) SELECT v.id, t.id FROM vagas v JOIN tecnologias t ON t.nome = 'React' WHERE v.id = '6' AND NOT EXISTS (SELECT 1 FROM vaga_tecnologia vt WHERE vt.vaga_id = v.id AND vt.tecnologia_id = t.id);
+INSERT INTO vaga_tecnologia (vaga_id, tecnologia_id) SELECT v.id, t.id FROM vagas v JOIN tecnologias t ON t.nome = 'Java' WHERE v.id = '1' AND NOT EXISTS (SELECT 1 FROM vaga_tecnologia vt WHERE vt.vaga_id = v.id AND vt.tecnologia_id = t.id);

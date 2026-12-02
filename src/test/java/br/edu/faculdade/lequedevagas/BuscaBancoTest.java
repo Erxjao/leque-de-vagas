@@ -27,8 +27,8 @@ class BuscaBancoTest {
     @Test
     void filtraNoBancoEContaMesmoQuandoVagaNaoTemTecnologia() throws Exception {
         Empresa empresa = empresas.save(new Empresa("Teste", "teste-busca", "https://teste.com", "Teste"));
-        Tecnologia react = tecnologias.save(new Tecnologia("React"));
-        Tecnologia java = tecnologias.save(new Tecnologia("Java"));
+        Tecnologia react = tecnologias.save(new Tecnologia("ReactTeste"));
+        Tecnologia java = tecnologias.save(new Tecnologia("JavaTeste"));
         Vaga comTecnologia = new Vaga("busca-a", "A", "Descrição", "Dados", "Júnior", "Remoto", true, empresa);
         comTecnologia.getTecnologias().add(react);
         comTecnologia.getTecnologias().add(java);
@@ -37,7 +37,7 @@ class BuscaBancoTest {
         mvc.perform(get("/vagas/busca").param("empresa", "teste-busca"))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.length()").value(2));
         mvc.perform(get("/vagas/busca").param("empresa", "teste-busca").param("area", "dados")
-                        .param("senioridade", "júnior").param("aceitaIniciante", "true").param("tecnologia", "react"))
+                        .param("senioridade", "júnior").param("aceitaIniciante", "true").param("tecnologia", "reactteste"))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.length()").value(1))
                 .andExpect(jsonPath("$[0].tecnologias.length()").value(2));
         mvc.perform(get("/vagas/busca")) .andExpect(status().isOk());

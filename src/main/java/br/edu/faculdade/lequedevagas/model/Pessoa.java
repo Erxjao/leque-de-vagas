@@ -30,10 +30,7 @@ public class Pessoa {
     @Column(nullable = false)
     private String senioridade;
 
-    @OneToMany(mappedBy = "pessoa",
-            cascade = CascadeType.REMOVE,
-            orphanRemoval = true)
-    private List<Candidatura> candidaturas = new ArrayList<>();
+
 
     protected Pessoa() {
     }

@@ -10,6 +10,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import br.edu.faculdade.lequedevagas.Repository.PessoaRepository;
+import br.edu.faculdade.lequedevagas.Repository.CandidaturaRepository;
 import br.edu.faculdade.lequedevagas.dto.PessoaRequestDTO;
 import br.edu.faculdade.lequedevagas.dto.PessoaResponseDTO;
 import br.edu.faculdade.lequedevagas.model.Pessoa;
@@ -19,8 +20,9 @@ public class PessoaService {
 
     private final PessoaRepository pessoaRepository;
 
-    public PessoaService(PessoaRepository pessoaRepository) {
-        this.pessoaRepository = pessoaRepository;
+    private final CandidaturaRepository candidaturas;
+    public PessoaService(PessoaRepository pessoaRepository, CandidaturaRepository candidaturas) {
+        this.pessoaRepository = pessoaRepository; this.candidaturas = candidaturas;
     }
 
     private PessoaResponseDTO converterParaDTO(Pessoa pessoa) {
@@ -97,6 +99,7 @@ public class PessoaService {
                         HttpStatus.NOT_FOUND, "Pessoa não encontrada"
                 ));
 
+        candidaturas.apagarDaPessoa(id);
         pessoaRepository.delete(pessoa);
     }
 }

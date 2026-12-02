@@ -14,6 +14,7 @@ public record VagaEntrada(
         @NotBlank @Size(max = 255) String local,
         @NotNull Boolean aceitaIniciante,
         @NotBlank @Size(max = 255) String empresaSlug,
-        @NotNull @Size(max = 30) List<@NotBlank @Size(max = 100) String> tecnologias
+        @Size(max = 30) List<@NotBlank @Size(max = 100) String> tecnologias
 ) {
+    public VagaEntrada { if (tecnologias == null) tecnologias = List.of(); }
 }
